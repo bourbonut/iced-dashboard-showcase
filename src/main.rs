@@ -1,7 +1,12 @@
-use iced::widget::{Column, button, column, text};
+mod icon;
+
+use iced::{
+    Alignment, Length, Theme, border,
+    widget::{Button, Text, button, column, container, row, rule, space, text},
+};
 
 #[derive(Default)]
-struct Counter {
+struct App {
     value: i32,
 }
 
@@ -11,13 +16,95 @@ pub enum Message {
     Decrement,
 }
 
-impl Counter {
-    pub fn view(&self) -> Column<'_, Message> {
-        column![
-            button("+").on_press(Message::Increment),
-            text(self.value).size(50),
-            button("-").on_press(Message::Decrement),
+fn button_style(theme: &Theme, status: button::Status) -> button::Style {
+    let base = button::Style {
+        background: Some(iced::Background::Color(theme.palette().background)),
+        text_color: theme.palette().text,
+        ..Default::default()
+    };
+
+    let border_base = iced::Border {
+        width: 1.0,
+        radius: border::radius(5.0),
+        ..Default::default()
+    };
+
+    match status {
+        button::Status::Active => base,
+        button::Status::Hovered => button::Style {
+            background: Some(iced::Background::Color(
+                theme.extended_palette().primary.weak.color,
+            )),
+            text_color: theme.palette().text,
+            border: iced::Border {
+                color: theme.extended_palette().primary.weak.color,
+                ..border_base
+            },
+            ..base
+        },
+        button::Status::Pressed => button::Style {
+            background: Some(iced::Background::Color(
+                theme.extended_palette().primary.strong.color,
+            )),
+            text_color: theme.palette().text,
+            border: iced::Border {
+                color: theme.extended_palette().primary.strong.color,
+                ..border_base
+            },
+            ..base
+        },
+        button::Status::Disabled => base,
+    }
+}
+
+fn nav_button<'a>(title: &'a str, icon: Text<'a>) -> Button<'a, Message> {
+    button(row![icon.size(15), space().width(10), text(title).size(15)].align_y(Alignment::Center))
+        .width(Length::Fill)
+        .style(button_style)
+        .on_press(Message::Increment)
+}
+
+impl App {
+    pub fn view(&self) -> iced::Element<'_, Message> {
+        row![
+            column![
+                nav_button("Home", icon::house()),
+                nav_button("Analytics", icon::chart()),
+                nav_button("Customers", icon::users()),
+                nav_button("Email Marketing", icon::send()),
+                nav_button("Contact Data", icon::database()),
+                nav_button("Demographics", icon::globe()),
+                space().height(Length::Fixed(5.)),
+                rule::horizontal(1),
+                space().height(Length::Fixed(5.)),
+                nav_button("Partners", icon::briefcase()),
+                nav_button("Payouts", icon::wallet()),
+                space().height(Length::Fill),
+                nav_button("Settings", icon::settings()),
+                nav_button("Help Center", icon::headset()),
+            ]
+            .padding(10)
+            .spacing(5)
+            .width(Length::FillPortion(1)),
+            container(text("Empty"))
+                .center(Length::Fill)
+                .width(Length::FillPortion(5))
+                .height(Length::Fill)
+                .padding(10)
+                .style(|theme: &Theme| container::Style {
+                    background: Some(iced::Background::Color(iced::Color::from_rgb(
+                        0.1, 0.1, 0.1
+                    ))),
+                    border: iced::Border {
+                        color: theme.extended_palette().background.strongest.color,
+                        width: 2.0,
+                        radius: border::radius(20.0),
+                    },
+                    ..Default::default()
+                })
         ]
+        .padding(5)
+        .into()
     }
 
     pub fn update(&mut self, message: Message) {
@@ -33,5 +120,7 @@ impl Counter {
 }
 
 fn main() -> iced::Result {
-    iced::run(Counter::update, Counter::view)
+    iced::application(App::default, App::update, App::view)
+        .font(icon::FONT)
+        .run()
 }

@@ -1,0 +1,14 @@
+module = "icon"
+
+[icons]
+menu = "menu"
+house = "house"
+chart = "chart-column"
+users = "users"
+send = "send"
+database = "database"
+globe = "globe"
+briefcase = "briefcase"
+wallet = "wallet"
+settings = "settings"
+headset = "headset"
