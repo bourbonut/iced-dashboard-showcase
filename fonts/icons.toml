@@ -1,7 +1,6 @@
 module = "icon"
 
 [icons]
-menu = "menu"
 house = "house"
 chart = "chart-column"
 users = "users"
@@ -12,3 +11,5 @@ briefcase = "briefcase"
 wallet = "wallet"
 settings = "settings"
 headset = "headset"
+cross = "x"
+move_up_right = "move-up-right"
