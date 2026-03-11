@@ -1,7 +1,9 @@
 mod icon;
 
+use std::sync::Arc;
+
 use iced::{
-    Alignment, Length, Theme, border,
+    Alignment, Element, Length, Theme, border,
     widget::{Button, Text, button, column, container, row, rule, space, text},
 };
 
@@ -64,10 +66,33 @@ fn nav_button<'a>(title: &'a str, icon: Text<'a>) -> Button<'a, Message> {
         .on_press(Message::Increment)
 }
 
+fn nav_title<'a>(name: &'a str, email: &'a str) -> Element<'a, Message> {
+    container(
+        row![
+            container(text("#").size(20))
+                .width(Length::Fixed(30.))
+                .align_x(Alignment::Center)
+                .padding(5)
+                .style(|theme: &Theme| container::Style {
+                    background: Some(iced::Background::Color(theme.palette().primary)),
+                    border: iced::Border::default().rounded(5.0),
+                    ..Default::default()
+                }),
+            column![text(name).size(18), text(email).size(10)]
+        ]
+        .spacing(5)
+        .align_y(Alignment::Center),
+    )
+    .center_x(Length::Fill)
+    .into()
+}
+
 impl App {
     pub fn view(&self) -> iced::Element<'_, Message> {
         row![
             column![
+                nav_title("Kangaroo Inc.", "admin@kangaroo.com"),
+                space().height(Length::Fixed(20.)),
                 nav_button("Home", icon::house()),
                 nav_button("Analytics", icon::chart()),
                 nav_button("Customers", icon::users()),
@@ -93,11 +118,13 @@ impl App {
                 .padding(10)
                 .style(|theme: &Theme| container::Style {
                     background: Some(iced::Background::Color(iced::Color::from_rgb(
-                        0.1, 0.1, 0.1
+                        9. / 255.,
+                        9. / 255.,
+                        9. / 255.,
                     ))),
                     border: iced::Border {
                         color: theme.extended_palette().background.strongest.color,
-                        width: 2.0,
+                        width: 1.0,
                         radius: border::radius(20.0),
                     },
                     ..Default::default()
@@ -119,8 +146,23 @@ impl App {
     }
 }
 
+fn theme_fn(_app: &App) -> Option<Theme> {
+    Some(Theme::Custom(Arc::new(iced::theme::Custom::new(
+        "CustomTheme".to_string(),
+        iced::theme::Palette {
+            background: iced::Color::from_rgb(16. / 255., 16. / 255., 16. / 255.),
+            text: iced::Color::from_rgb(239. / 255., 239. / 255., 239. / 255.),
+            primary: iced::Color::from_rgb(28. / 255., 28. / 255., 28. / 255.),
+            success: iced::Color::from_rgb(0., 1., 0.),
+            warning: iced::Color::from_rgb(1., 0.5, 0.),
+            danger: iced::Color::from_rgb(1., 0., 0.),
+        },
+    ))))
+}
+
 fn main() -> iced::Result {
     iced::application(App::default, App::update, App::view)
         .font(icon::FONT)
+        .theme(theme_fn)
         .run()
 }
