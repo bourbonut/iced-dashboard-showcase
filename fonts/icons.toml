@@ -1,6 +1,7 @@
 module = "icon"
 
 [icons]
+# Nav bar
 house = "house"
 chart = "chart-column"
 users = "users"
@@ -13,3 +14,9 @@ settings = "settings"
 headset = "headset"
 cross = "x"
 move_up_right = "move-up-right"
+
+# Home page
+link = "link"
+chevrons = "chevrons-up-down"
+corner_arrow = "corner-down-right"
+click = "mouse-pointer-click"

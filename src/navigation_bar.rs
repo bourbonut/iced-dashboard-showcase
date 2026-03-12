@@ -7,7 +7,7 @@ use iced::{
 
 use crate::Message;
 use crate::icon;
-use crate::style::{black_color, button_style, grey_color, highlight_green_text};
+use crate::style::{button_style, grey_color, highlight_green_text, rounded_dark_container};
 use iced;
 
 fn nav_links<'a>() -> Container<'a, Message> {
@@ -77,15 +77,7 @@ fn nav_banner<'a>() -> Element<'a, Message> {
                 row![text("Try it out").size(12.), icon::move_up_right().size(12)].spacing(5.)
             )
             .padding(5.)
-            .style(|theme| container::Style {
-                background: Some(iced::Background::Color(black_color())),
-                border: iced::Border {
-                    width: 1.,
-                    radius: (5.).into(),
-                    color: theme.palette().primary,
-                },
-                ..Default::default()
-            }),
+            .style(rounded_dark_container),
         ]
         .spacing(5.)
         .max_width(200.0),

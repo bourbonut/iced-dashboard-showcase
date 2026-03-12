@@ -5,12 +5,15 @@ mod style;
 use std::sync::Arc;
 
 use iced::{
-    Length, Theme, border,
-    widget::{column, container, row, text},
+    Alignment, Length, Theme, border,
+    widget::{
+        Column, Container, Row, button, column, container, image, row, rule, scrollable, space,
+        text,
+    },
 };
 
-use crate::navigation_bar::nav_bar;
-use crate::style::black_color;
+use crate::style::{black_color, rounded_dark_container, scrollable_style};
+use crate::{navigation_bar::nav_bar, style::grey_color};
 
 #[derive(Default)]
 struct App {
@@ -23,26 +26,191 @@ pub enum Message {
     Decrement,
 }
 
+const TABLE_ROWS: [[&str; 5]; 6] = [
+    [
+        "assets/icon1.png",
+        "Linkd.sh/jFUEsqw",
+        "7m",
+        "IG conversion funnel #2",
+        "28 clicks",
+    ],
+    [
+        "assets/icon1.png",
+        "Linkd.sh/iHMLuew",
+        "10d",
+        "Pinterest blog post links",
+        "47 clicks",
+    ],
+    [
+        "assets/icon2.png",
+        "Linkd.sh/ndKElMe",
+        "10d",
+        "Pinterest blog post links",
+        "23 clicks",
+    ],
+    [
+        "assets/icon2.png",
+        "Linkd.sh/aZBSkiu",
+        "10d",
+        "Pinterest blog post links",
+        "60 clicks",
+    ],
+    [
+        "assets/icon1.png",
+        "Linkd.sh/uVDeFim",
+        "10d",
+        "Pinterest blog post links",
+        "16 clicks",
+    ],
+    [
+        "assets/icon2.png",
+        "Linkd.sh/iwFLKmw",
+        "10d",
+        "Pinterest blog post links",
+        "32 clicks",
+    ],
+];
+
+fn home_header<'a>() -> Row<'a, Message> {
+    row![
+        space().width(20.),
+        text("Links").size(20.),
+        icon::chevrons().size(20.),
+        space().width(Length::Fill),
+        button(row![icon::link(), text("Create Link")].spacing(5.)),
+        space().width(20.),
+    ]
+    .align_y(Alignment::Center)
+}
+
+fn table_row<'a>(
+    icon_filename: &'a str,
+    link_url: &'a str,
+    time: &'a str,
+    middle_text: &'a str,
+    clicks: &'a str,
+) -> Row<'a, Message> {
+    row![
+        image(icon_filename)
+            .width(40.)
+            .height(40.)
+            .border_radius(200.),
+        space().width(10.),
+        column![
+            text(link_url),
+            row![
+                icon::corner_arrow(),
+                text("mywebsite.com/blogposts"),
+                text(time)
+            ],
+        ],
+        space().width(Length::Fill),
+        text(middle_text).size(12.).color(grey_color()),
+        space().width(Length::Fill),
+        container(
+            row![text(clicks), icon::click()]
+                .spacing(2.5)
+                .align_y(Alignment::Center)
+        )
+        .padding(7.5)
+        .style(rounded_dark_container)
+    ]
+    .align_y(Alignment::Center)
+}
+
+fn table<'a>() -> Container<'a, Message> {
+    // Duplicate TABLE_ROWS
+    let rows = [TABLE_ROWS, TABLE_ROWS].concat();
+    let column_element: Column<_> = rows
+        .into_iter()
+        .flat_map(|row| {
+            let [img_file, link, time, middle, clicks] = row;
+            vec![
+                table_row(img_file, link, time, middle, clicks).into(),
+                space().height(15.).into(),
+                rule::horizontal(1.).into(),
+                space().height(15.).into(),
+            ]
+        })
+        .take((TABLE_ROWS.len() * 2) * 4 - 3)
+        .collect();
+    container(
+        scrollable(column_element)
+            .spacing(5.)
+            .style(scrollable_style),
+    )
+    .padding(20.)
+    .style(|_| container::Style {
+        border: iced::Border {
+            width: 1.0,
+            radius: (20.).into(),
+            color: grey_color(),
+        },
+        ..Default::default()
+    })
+    .height(Length::FillPortion(1))
+}
+
+fn home_page<'a>() -> Container<'a, Message> {
+    container(column![
+        space().height(15.),
+        home_header(),
+        space().height(Length::Fixed(10.)),
+        rule::horizontal(1),
+        space().height(Length::Fixed(50.)),
+        row![space().width(20.0), table(), space().width(20.0),],
+        space().height(Length::Fixed(20.)),
+        row![
+            space().width(20.0),
+            row![
+                container("")
+                    .style(|_| {
+                        container::Style {
+                            border: iced::Border {
+                                width: 1.0,
+                                radius: (20.).into(),
+                                color: grey_color(),
+                            },
+                            ..Default::default()
+                        }
+                    })
+                    .width(Length::Fill)
+                    .height(Length::FillPortion(1)),
+                container("")
+                    .style(|_| {
+                        container::Style {
+                            border: iced::Border {
+                                width: 1.0,
+                                radius: (20.).into(),
+                                color: grey_color(),
+                            },
+                            ..Default::default()
+                        }
+                    })
+                    .width(Length::Fill)
+                    .height(Length::FillPortion(1)),
+            ]
+            .spacing(20.),
+            space().width(20.0),
+        ],
+        space().height(Length::Fixed(15.)),
+    ])
+    .width(Length::Fill)
+    .height(Length::Fill)
+    .style(|theme: &Theme| container::Style {
+        background: Some(iced::Background::Color(black_color())),
+        border: iced::Border {
+            color: theme.extended_palette().background.strongest.color,
+            width: 1.0,
+            radius: border::radius(20.0),
+        },
+        ..Default::default()
+    })
+}
+
 impl App {
     pub fn view(&self) -> iced::Element<'_, Message> {
-        row![
-            nav_bar(),
-            container(column![text("Empty")])
-                .center(Length::Fill)
-                .height(Length::Fill)
-                .padding(10)
-                .style(|theme: &Theme| container::Style {
-                    background: Some(iced::Background::Color(black_color())),
-                    border: iced::Border {
-                        color: theme.extended_palette().background.strongest.color,
-                        width: 1.0,
-                        radius: border::radius(20.0),
-                    },
-                    ..Default::default()
-                })
-        ]
-        .padding(5)
-        .into()
+        row![nav_bar(), home_page(),].padding(5).into()
     }
 
     pub fn update(&mut self, message: Message) {

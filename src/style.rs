@@ -1,6 +1,6 @@
 use iced::{
     Theme, border,
-    widget::{Container, button, container, text},
+    widget::{Container, button, container, scrollable, text},
 };
 
 use crate::Message;
@@ -54,6 +54,47 @@ pub fn button_style(theme: &Theme, status: button::Status) -> button::Style {
             ..base
         },
         button::Status::Disabled => base,
+    }
+}
+
+pub fn scrollable_style(_theme: &Theme, _status: scrollable::Status) -> scrollable::Style {
+    scrollable::Style {
+        container: container::Style::default(),
+        horizontal_rail: scrollable::Rail {
+            background: None,
+            border: iced::Border::default(),
+            scroller: scrollable::Scroller {
+                background: iced::Background::Color(iced::Color::BLACK).scale_alpha(0.),
+                border: iced::Border::default(),
+            },
+        },
+        vertical_rail: scrollable::Rail {
+            border: iced::Border::default().rounded(5.),
+            background: None,
+            scroller: scrollable::Scroller {
+                background: iced::Background::Color(grey_color()),
+                border: iced::Border::default().rounded(5.).width(2.),
+            },
+        },
+        auto_scroll: scrollable::AutoScroll {
+            background: iced::Background::Color(iced::Color::BLACK).scale_alpha(0.),
+            border: iced::Border::default(),
+            shadow: iced::Shadow::default(),
+            icon: iced::Color::BLACK,
+        },
+        gap: None,
+    }
+}
+
+pub fn rounded_dark_container(theme: &Theme) -> container::Style {
+    container::Style {
+        background: Some(iced::Background::Color(black_color())),
+        border: iced::Border {
+            width: 1.,
+            radius: (5.).into(),
+            color: theme.palette().primary,
+        },
+        ..Default::default()
     }
 }
 
