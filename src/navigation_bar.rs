@@ -39,7 +39,7 @@ fn nav_button<'a>(title: &'a str, icon: Text<'a>) -> Button<'a, Message> {
     button(row![icon.size(15), space().width(10), text(title).size(15)].align_y(Alignment::Center))
         .width(Length::Fill)
         .style(button_style)
-        .on_press(Message::Increment)
+        .on_press(Message::Empty)
 }
 
 fn nav_title<'a>(name: &'a str, email: &'a str) -> Container<'a, Message> {

@@ -8,7 +8,7 @@ use iced::{
     Alignment, Length, Theme, border,
     widget::{
         Column, Container, Row, button, column, container, image, row, rule, scrollable, space,
-        text,
+        text, text_input,
     },
 };
 
@@ -17,13 +17,13 @@ use crate::{navigation_bar::nav_bar, style::grey_color};
 
 #[derive(Default)]
 struct App {
-    value: i32,
+    search_content: String,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub enum Message {
-    Increment,
-    Decrement,
+    SearchContentChanged(String),
+    Empty,
 }
 
 const TABLE_ROWS: [[&str; 5]; 6] = [
@@ -97,12 +97,14 @@ fn table_row<'a>(
             .border_radius(200.),
         space().width(10.),
         column![
-            text(link_url),
+            row![text(link_url), space().width(5.), icon::copy()],
             row![
                 icon::corner_arrow(),
-                text("mywebsite.com/blogposts"),
-                text(time)
-            ],
+                text("mywebsite.com/blogposts").size(12.),
+                space().width(3.),
+                text(time).size(12.)
+            ]
+            .align_y(Alignment::Center),
         ],
         space().width(Length::Fill),
         text(middle_text).size(12.).color(grey_color()),
@@ -151,13 +153,33 @@ fn table<'a>() -> Container<'a, Message> {
     .height(Length::FillPortion(1))
 }
 
-fn home_page<'a>() -> Container<'a, Message> {
+fn table_buttons<'a>(search_content: &String) -> Row<'a, Message> {
+    row![
+        space().width(20.0),
+        button(row![icon::sliders(), text("Display")].spacing(5.)),
+        button(row![icon::settings(), text("Settings")].spacing(5.)),
+        space().width(Length::Fill),
+        row![
+            icon::search(),
+            text_input("Search links", search_content).on_input(Message::SearchContentChanged)
+        ]
+        .spacing(5.)
+        .width(200.)
+        .align_y(Alignment::Center),
+        space().width(20.0),
+    ]
+    .spacing(5.)
+}
+
+fn home_page<'a>(search_content: &String) -> Container<'a, Message> {
     container(column![
         space().height(15.),
         home_header(),
         space().height(Length::Fixed(10.)),
         rule::horizontal(1),
-        space().height(Length::Fixed(50.)),
+        space().height(Length::Fixed(20.)),
+        table_buttons(search_content),
+        space().height(Length::Fixed(20.)),
         row![space().width(20.0), table(), space().width(20.0),],
         space().height(Length::Fixed(20.)),
         row![
@@ -210,17 +232,17 @@ fn home_page<'a>() -> Container<'a, Message> {
 
 impl App {
     pub fn view(&self) -> iced::Element<'_, Message> {
-        row![nav_bar(), home_page(),].padding(5).into()
+        row![nav_bar(), home_page(&self.search_content)]
+            .padding(5)
+            .into()
     }
 
     pub fn update(&mut self, message: Message) {
         match message {
-            Message::Decrement => {
-                self.value -= 1;
+            Message::SearchContentChanged(content) => {
+                self.search_content = content;
             }
-            Message::Increment => {
-                self.value += 1;
-            }
+            _ => (),
         }
     }
 }
