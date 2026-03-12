@@ -277,6 +277,53 @@ impl<Message> canvas::Program<Message> for LineChart {
                 .with_width(3.),
         );
 
+        let area = canvas::Path::new(|builder| {
+            let x = margin;
+            let y = (1.0 - self.points[0] as f32 / max_y) * (height - 2. * margin) + margin;
+            let point = iced::Point::new(x, y);
+            builder.line_to(point);
+
+            for i in 1..self.points.len() {
+                let x = i as f32 / (points_count - 1.0) * (width - 2. * margin) + margin;
+                let y = (1.0 - self.points[i] as f32 / max_y) * (height - 2. * margin) + margin;
+                let point = iced::Point::new(x, y);
+                builder.line_to(point);
+            }
+
+            // Closes the polygon
+            let x = (self.points.len() - 1) as f32 / (points_count - 1.0) * (width - 2. * margin)
+                + margin;
+            let y = height - margin;
+            let point = iced::Point::new(x, y);
+            builder.line_to(point);
+            let x = margin;
+            let y = height - margin;
+            let point = iced::Point::new(x, y);
+            builder.line_to(point);
+            builder.close();
+        });
+
+        frame.fill(
+            &area,
+            canvas::Fill {
+                style: canvas::Style::Gradient(canvas::Gradient::Linear(
+                    canvas::gradient::Linear::new(
+                        iced::Point::new(margin, margin),
+                        iced::Point::new(margin, height - margin),
+                    )
+                    .add_stop(
+                        0.0,
+                        iced::Color::from_rgba(86. / 255., 66. / 255., 241. / 255., 1.0),
+                    )
+                    .add_stop(
+                        1.0,
+                        iced::Color::from_rgba(86. / 255., 66. / 255., 241. / 255., 0.0),
+                    ),
+                )),
+                rule: canvas::fill::Rule::NonZero,
+            },
+        );
+
         vec![frame.into_geometry()]
     }
 }
@@ -328,7 +375,7 @@ fn home_line_chart<'a>() -> Container<'a, Message> {
     .height(Length::FillPortion(1))
 }
 
-fn home_page<'a>(search_content: &String) -> Container<'a, Message> {
+fn home_layout<'a>(search_content: &String) -> Container<'a, Message> {
     container(column![
         space().height(15.),
         home_header(),
@@ -377,7 +424,7 @@ fn home_page<'a>(search_content: &String) -> Container<'a, Message> {
 
 impl App {
     pub fn view(&self) -> iced::Element<'_, Message> {
-        row![nav_bar(), home_page(&self.search_content)]
+        row![nav_bar(), home_layout(&self.search_content)]
             .padding(5)
             .into()
     }
