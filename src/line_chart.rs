@@ -9,9 +9,7 @@ pub struct LineChart {
     pub points: [u32; 7],
 }
 
-// Then, we implement the `Program` trait
 impl<Message> canvas::Program<Message> for LineChart {
-    // No internal state
     type State = ();
 
     fn draw(

@@ -31,6 +31,8 @@ pub enum Message {
 
 const WEEK_DATA: [u32; 7] = [29, 25, 30, 18, 22, 12, 25];
 
+const BAR_DATA: [u32; 5] = [124, 86, 51, 46, 21];
+
 const TABLE_ROWS: [[&str; 5]; 6] = [
     [
         "assets/icon1.png",
@@ -223,6 +225,122 @@ fn home_line_chart<'a>() -> Container<'a, Message> {
     .height(Length::FillPortion(1))
 }
 
+struct BarRow {
+    content: String,
+    width_percentage: f32,
+    color_percentage: f32,
+}
+
+impl<Message> canvas::Program<Message> for BarRow {
+    type State = ();
+
+    fn draw(
+        &self,
+        _state: &(),
+        renderer: &iced::Renderer,
+        _theme: &Theme,
+        bounds: iced::Rectangle,
+        _cursor: iced::mouse::Cursor,
+    ) -> Vec<canvas::Geometry> {
+        let mut frame = canvas::Frame::new(renderer, bounds.size());
+        let width = frame.size().width;
+        let height = frame.size().height;
+
+        let rect = canvas::Path::rounded_rectangle(
+            iced::Point::new(0., 0.),
+            iced::Size::new(self.width_percentage * width, height),
+            iced::border::radius(5.),
+        );
+        frame.fill(
+            &rect,
+            canvas::Fill {
+                style: canvas::Style::Solid(iced::Color::from_rgba(
+                    86. / 255.,
+                    66. / 255.,
+                    241. / 255.,
+                    self.color_percentage,
+                )),
+                rule: canvas::fill::Rule::NonZero,
+            },
+        );
+
+        let text = canvas::Text {
+            content: self.content.to_string(),
+            position: iced::Point::new(10., height * 0.5),
+            max_width: 200.,
+            color: iced::Color::WHITE,
+            size: (15.).into(),
+            line_height: text::LineHeight::default(),
+            font: iced::Font::default(),
+            align_y: Alignment::Center.into(),
+            ..Default::default()
+        };
+        frame.fill_text(text);
+
+        vec![frame.into_geometry()]
+    }
+}
+
+fn draw_bar_chart<'a>() -> Container<'a, Message> {
+    let columns: Column<_> = (0..BAR_DATA.len())
+        .flat_map(|i| {
+            vec![
+                row![
+                    image(TABLE_ROWS[i][0])
+                        .width(25.)
+                        .height(25.)
+                        .border_radius(200.),
+                    canvas(BarRow {
+                        content: TABLE_ROWS[i][1].to_string(),
+                        width_percentage: BAR_DATA[i] as f32 / (BAR_DATA[0] as f32 * 1.1),
+                        color_percentage: 1.0 - i as f32 * 0.15,
+                    })
+                    .width(Length::Fill)
+                    .height(Length::Fixed(30.)),
+                    text(BAR_DATA[i].to_string()),
+                ]
+                .spacing(10.)
+                .align_y(Alignment::Center)
+                .into(),
+                space().height(Length::Fill).into(),
+            ]
+        })
+        .take(BAR_DATA.len() * 2 - 1)
+        .collect();
+    container(row![space().width(30.), columns, space().width(30.)]).height(30. * 5. + 4. * 10.)
+}
+
+fn home_bar_chart<'a>() -> Container<'a, Message> {
+    container(column![
+        space().height(15.),
+        row![
+            space().width(Length::Fill),
+            container(row![
+                button(text("1d").size(12)),
+                button(text("1w").size(12)),
+                button(text("1m").size(12)),
+                button(text("6m").size(12)),
+                button(text("1y").size(12)),
+            ]),
+            space().width(15.),
+        ]
+        .align_y(Alignment::Center),
+        space().height(Length::Fill),
+        draw_bar_chart(),
+        space().height(Length::Fill),
+    ])
+    .style(|_| container::Style {
+        border: iced::Border {
+            width: 1.0,
+            radius: (20.).into(),
+            color: grey_color(),
+        },
+        ..Default::default()
+    })
+    .width(Length::Fill)
+    .height(Length::FillPortion(1))
+}
+
 fn home_layout<'a>(search_content: &String) -> Container<'a, Message> {
     container(column![
         space().height(15.),
@@ -236,23 +354,7 @@ fn home_layout<'a>(search_content: &String) -> Container<'a, Message> {
         space().height(Length::Fixed(20.)),
         row![
             space().width(20.0),
-            row![
-                home_line_chart(),
-                container("")
-                    .style(|_| {
-                        container::Style {
-                            border: iced::Border {
-                                width: 1.0,
-                                radius: (20.).into(),
-                                color: grey_color(),
-                            },
-                            ..Default::default()
-                        }
-                    })
-                    .width(Length::Fill)
-                    .height(Length::FillPortion(1)),
-            ]
-            .spacing(20.),
+            row![home_line_chart(), home_bar_chart(),].spacing(20.),
             space().width(20.0),
         ],
         space().height(Length::Fixed(15.)),
